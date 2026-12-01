@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>나의 윤하 7집 리패키지 플레이리스트 추천</title>
+    <style>
+        /* 기본 초기화 및 폰트 설정 */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            /* 윤하 7집 리패키지 오션 & 스카이 블루 컬러 팔레트 */
+            --bg-deep-blue-1: #041526;
+            --bg-deep-blue-2: #092c4c;
+            --bg-deep-blue-3: #114b7a;
+            --ocean-main: #0284c7;
+            --ocean-deep: #0369a1;
+            --ocean-glow: rgba(56, 189, 248, 0.42);
+            --sky-main: #7dd3fc;
+            --sky-light: #e0f2fe;
+            --sky-dark: #38bdf8;
+            --card-bg: rgba(7, 27, 48, 0.78);
+            --card-border: rgba(125, 211, 252, 0.32);
+            --text-main: #f8fcff;
+            --text-sub: #cbe5f6;
+            --chip-bg: rgba(255, 255, 255, 0.05);
+            --chip-hover: rgba(125, 211, 252, 0.14);
+            --transition-speed: 0.35s;
+        }
+
+        body {
+            min-height: 100vh;
+            background: radial-gradient(circle at 50% 0%, var(--bg-deep-blue-3) 0%, var(--bg-deep-blue-2) 48%, var(--bg-deep-blue-1) 100%);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 28px 16px;
+            overflow-x: hidden;
+            word-break: keep-all;
+            position: relative;
+        }
+
+        /* 배경 장식용 은은한 스카이 & 오션 빛 오브제 */
+        .ambient-orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(95px);
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.45;
+        }
+
+        .orb-1 {
+            width: 340px;
+            height: 340px;
+            background: var(--ocean-main);
+            top: -90px;
+            left: -80px;
+        }
+
+        .orb-2 {
+            width: 360px;
+            height: 360px;
+            background: var(--sky-dark);
+            bottom: -110px;
+            right: -90px;
+        }
+
+        /* 배경 부유하는 별빛/물방울 입자 레이어 */
+        .snow-container {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .snowflake {
+            position: absolute;
+            top: -12px;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, rgba(125, 211, 252, 0.45) 70%, transparent 100%);
+            border-radius: 50%;
+            opacity: 0.7;
+            animation: snowfall linear infinite;
+        }
+
+        @keyframes snowfall {
+            0% {
+                transform: translateY(-10px) translateX(0);
+            }
+            50% {
+                transform: translateY(50vh) translateX(14px);
+            }
+            100% {
+                transform: translateY(105vh) translateX(-10px);
+            }
+        }
+
+        /* 축하 컨페티(골드/버건디 파티클) 레이어 */
+        .celebration-container {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 20;
+            overflow: hidden;
+        }
+
+        .confetti-piece {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border-radius: 2px;
+            opacity: 0;
+            animation: confettiBurst 1.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes confettiBurst {
+            0% {
+                opacity: 1;
+                transform: translate(0, 0) rotate(0deg) scale(0.6);
+            }
+            70% {
+                opacity: 1;
+            }
+            100% {
+                opacity: 0;
+                transform: translate(var(--tx), var(--ty)) rotate(var(--rot)) scale(1.1);
+            }
+        }
+
+        /* 메인 컨테이너 */
+        .app-container {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 540px;
+            background: var(--card-bg);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border: 1px solid var(--card-border);
+            border-radius: 28px;
+            padding: 32px 24px;
+            box-shadow: 0 28px 60px rgba(2, 12, 27, 0.6), inset 0 1px 0 rgba(224, 242, 254, 0.22);
+        }
+
+        /* 헤더 영역 */
+        header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .album-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.4px;
+            text-transform: uppercase;
+            color: var(--sky-light);
+            background: linear-gradient(135deg, rgba(2, 132, 199, 0.45), rgba(3, 105, 161, 0.75));
+            border: 1px solid rgba(125, 211, 252, 0.45);
+            padding: 5px 14px;
+            border-radius: 20px;
+            margin-bottom: 14px;
+            box-shadow: 0 4px 12px rgba(2, 12, 27, 0.25);
+        }
+
+        h1 {
+            font-size: 23px;
+            font-weight: 800;
+            line-height: 1.38;
+            letter-spacing: -0.4px;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #ffffff 15%, var(--sky-light) 65%, var(--sky-main) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            font-size: 14px;
+            color: var(--text-sub);
+            line-height: 1.6;
+        }
+
+        /* 질문 진행률 바 영역 */
+        .progress-wrapper {
+            margin-bottom: 22px;
+            background: rgba(2, 16, 32, 0.35);
+            border: 1px solid rgba(125, 211, 252, 0.2);
+            border-radius: 16px;
+            padding: 12px 14px;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--sky-light);
+            margin-bottom: 8px;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 7px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 99px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--ocean-main), var(--sky-dark), var(--sky-light));
+            border-radius: 99px;
+            transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.55);
+        }
+
+        /* 선택 섹션 */
+        .selection-section {
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+        }
+
+        .question-group {
+            display: flex;
+            flex-direction: column;
+            gap: 11px;
+        }
+
+        .question-label {
+            font-size: 14.5px;
+            font-weight: 700;
+            color: #f0f9ff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .question-label span.step-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--sky-light), var(--sky-main));
+            color: #041d36;
+            font-size: 11.5px;
+            font-weight: 800;
+            flex-shrink: 0;
+            box-shadow: 0 2px 8px rgba(56, 189, 248, 0.35);
+        }
+
+        /* 선택 버튼 그리드 */
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .option-chip {
+            background: var(--chip-bg);
+            border: 1px solid rgba(125, 211, 252, 0.22);
+            border-radius: 16px;
+            padding: 14px 13px;
+            color: var(--text-sub);
+            font-size: 13.8px;
+            font-weight: 500;
+            line-height: 1.45;
+            cursor: pointer;
+            transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+                        background-color 0.25s ease,
+                        border-color 0.25s ease,
+                        box-shadow 0.25s ease,
+                        color 0.25s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            text-align: center;
+            user-select: none;
+        }
+
+        .option-chip:hover {
+            background: var(--chip-hover);
+            border-color: rgba(125, 211, 252, 0.6);
+            color: #ffffff;
+            transform: translateY(-2px);
+        }
+
+        .option-chip:active {
+            transform: scale(0.97);
+        }
+
+        /* 선택 시 오션 블루 + 스카이 블루 테두리 및 탄성 모션 */
+        .option-chip.selected {
+            background: linear-gradient(135deg, var(--ocean-main), var(--ocean-deep));
+            border-color: var(--sky-light);
+            color: #ffffff;
+            font-weight: 700;
+            transform: translateY(-2px) scale(1.015);
+            box-shadow: 0 8px 20px var(--ocean-glow), inset 0 1px 0 rgba(224, 242, 254, 0.45);
+            animation: chipSelectPop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes chipSelectPop {
+            0% { transform: scale(0.96); }
+            60% { transform: translateY(-3px) scale(1.03); }
+            100% { transform: translateY(-2px) scale(1.015); }
+        }
+
+        /* 추천받기 CTA 버튼 */
+        .cta-button {
+            margin-top: 4px;
+            width: 100%;
+            padding: 16px;
+            border: 1px solid rgba(224, 242, 254, 0.55);
+            border-radius: 18px;
+            background: linear-gradient(135deg, var(--sky-light) 0%, var(--sky-main) 55%, var(--sky-dark) 100%);
+            color: #041d36;
+            font-size: 16px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            box-shadow: 0 10px 26px rgba(56, 189, 248, 0.32);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .cta-button:hover:not(.is-disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 32px rgba(56, 189, 248, 0.48);
+            filter: brightness(1.04);
+        }
+
+        .cta-button:active:not(.is-disabled) {
+            transform: scale(0.98);
+        }
+
+        .cta-button.is-disabled {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.14);
+            color: rgba(255, 255, 255, 0.42);
+            box-shadow: none;
+            cursor: pointer;
+        }
+
+        /* 안내 메시지 */
+        .toast-msg {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--sky-light);
+            text-align: center;
+            min-height: 19px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .toast-msg.visible {
+            opacity: 1;
+        }
+
+        /* 결과 카드 영역 */
+        .result-section {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            animation: fadeUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .music-card {
+            width: 100%;
+            background: linear-gradient(165deg, rgba(11, 47, 82, 0.85) 0%, rgba(5, 24, 46, 0.78) 100%);
+            border: 1px solid rgba(125, 211, 252, 0.38);
+            border-radius: 24px;
+            padding: 24px 20px;
+            margin-bottom: 16px;
+            text-align: center;
+            box-shadow: 0 16px 36px rgba(2, 12, 27, 0.45), inset 0 1px 0 rgba(224, 242, 254, 0.25);
+        }
+
+        .track-meta-top {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .track-number-pill {
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            color: var(--sky-light);
+            background: rgba(2, 132, 199, 0.55);
+            border: 1px solid rgba(125, 211, 252, 0.45);
+            padding: 4px 11px;
+            border-radius: 99px;
+        }
+
+        .title-track-badge {
+            font-size: 10.5px;
+            font-weight: 800;
+            letter-spacing: 0.8px;
+            color: #041d36;
+            background: linear-gradient(135deg, var(--sky-light), var(--sky-main));
+            padding: 4px 10px;
+            border-radius: 99px;
+        }
+
+        /* 스트리밍 플레이어 스타일 앨범 아트 카드 (고정 이미지 유지) */
+        .artwork-wrapper {
+            position: relative;
+            width: 196px;
+            height: 196px;
+            margin: 0 auto 20px;
+            border-radius: 22px;
+            box-shadow: 0 16px 34px rgba(2, 12, 27, 0.5), 0 0 0 2px rgba(125, 211, 252, 0.55);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background: linear-gradient(160deg, #69c8ec 0%, #9be2f7 45%, #d9f4fc 100%);
+        }
+
+        .album-cover-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* 이미지 파일이 별도로 없을 때를 위한 7집 리패키지 공식 커버 무드 폴백 */
+        .album-cover-fallback {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding-top: 18px;
+            background: radial-gradient(circle at 68% 28%, rgba(255, 255, 255, 0.95) 0%, rgba(173, 232, 244, 0.65) 30%, rgba(86, 194, 230, 0.88) 70%, #48b2db 100%);
+            color: #ffffff;
+            text-align: center;
+            user-select: none;
+        }
+
+        .fallback-sub {
+            font-size: 7.5px;
+            letter-spacing: 1.6px;
+            font-weight: 700;
+            opacity: 0.95;
+            margin-bottom: 6px;
+            text-shadow: 0 1px 4px rgba(0, 80, 120, 0.35);
+        }
+
+        .fallback-title {
+            font-family: Georgia, 'Times New Roman', serif;
+            font-size: 23px;
+            line-height: 0.98;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-shadow: 0 2px 10px rgba(255, 255, 255, 0.85), 0 1px 6px rgba(16, 86, 130, 0.35);
+        }
+
+        .fallback-edition {
+            font-family: Georgia, 'Times New Roman', serif;
+            font-size: 9.5px;
+            margin-top: 4px;
+            opacity: 0.95;
+            letter-spacing: 0.5px;
+            text-shadow: 0 1px 4px rgba(16, 86, 130, 0.3);
+        }
+
+        .fallback-sunbeam {
+            position: absolute;
+            top: 10%;
+            right: 16%;
+            width: 145px;
+            height: 145px;
+            background: conic-gradient(from 0deg, transparent 0deg, rgba(255,255,255,0.45) 15deg, transparent 30deg, transparent 90deg, rgba(255,255,255,0.35) 105deg, transparent 120deg, transparent 200deg, rgba(255,255,255,0.4) 215deg, transparent 230deg);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .song-title {
+            font-size: 25px;
+            font-weight: 800;
+            color: #ffffff;
+            margin-bottom: 6px;
+            letter-spacing: -0.4px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+        }
+
+        .artist-name {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--sky-main);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .tags-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px;
+            margin-bottom: 18px;
+        }
+
+        .tag-pill {
+            font-size: 12px;
+            padding: 4px 11px;
+            border-radius: 99px;
+            background: rgba(2, 132, 199, 0.3);
+            color: #e0f2fe;
+            border: 1px solid rgba(125, 211, 252, 0.32);
+        }
+
+        /* 추천 이유 큐레이션 박스 */
+        .curation-box {
+            background: rgba(4, 19, 36, 0.65);
+            border-radius: 16px;
+            padding: 18px 16px;
+            text-align: left;
+            border-left: 3px solid var(--sky-dark);
+            border-top: 1px solid rgba(125, 211, 252, 0.16);
+        }
+
+        .curation-label {
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.6px;
+            color: var(--sky-main);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .curation-text {
+            font-size: 14.5px;
+            line-height: 1.72;
+            color: #f0f9ff;
+            word-break: keep-all;
+        }
+
+        .lyricist-info {
+            margin-top: 12px;
+            font-size: 12px;
+            color: rgba(186, 230, 253, 0.75);
+            text-align: right;
+        }
+
+        .result-notice {
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--sky-light);
+            margin-bottom: 10px;
+            min-height: 18px;
+            text-align: center;
+            opacity: 0;
+            transition: opacity 0.25s ease;
+        }
+
+        .result-notice.visible {
+            opacity: 1;
+        }
+
+        /* 하단 버튼 그룹 */
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .retry-button {
+            flex: 1;
+            padding: 15px 12px;
+            border-radius: 16px;
+            border: 1px solid rgba(125, 211, 252, 0.4);
+            background: rgba(2, 132, 199, 0.25);
+            color: #f0f9ff;
+            font-size: 14.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .retry-button:hover {
+            background: rgba(2, 132, 199, 0.45);
+            border-color: var(--sky-light);
+            transform: translateY(-1px);
+        }
+
+        .another-button {
+            flex: 1;
+            padding: 15px 12px;
+            border-radius: 16px;
+            border: none;
+            background: linear-gradient(135deg, var(--sky-light), var(--sky-main));
+            color: #041d36;
+            font-size: 14.5px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            box-shadow: 0 6px 18px rgba(56, 189, 248, 0.28);
+        }
+
+        .another-button:hover {
+            filter: brightness(1.06);
+            transform: translateY(-1px);
+        }
+
+        footer {
+            position: relative;
+            z-index: 2;
+            margin-top: 22px;
+            font-size: 12px;
+            color: rgba(186, 230, 253, 0.65);
+            text-align: center;
+            letter-spacing: 0.3px;
+        }
+
+        /* 모바일 최적화 */
+        @media (max-width: 460px) {
+            body {
+                padding: 18px 12px;
+            }
+            .app-container {
+                padding: 24px 18px;
+                border-radius: 24px;
+            }
+            h1 {
+                font-size: 20px;
+            }
+            .subtitle {
+                font-size: 13.5px;
+            }
+            .options-grid {
+                grid-template-columns: 1fr;
+                gap: 9px;
+            }
+            .option-chip {
+                padding: 14px 15px;
+                font-size: 14px;
+                justify-content: flex-start;
+                text-align: left;
+            }
+            .song-title {
+                font-size: 22px;
+            }
+            .curation-text {
+                font-size: 14px;
+            }
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+
+        /* 동작 줄이기(Reduced Motion) 접근성 지원 */
+        @media (prefers-reduced-motion: reduce) {
+            .snowflake {
+                animation: none !important;
+                display: none !important;
+            }
+            .confetti-piece {
+                animation: none !important;
+                display: none !important;
+            }
+            .option-chip,
+            .option-chip.selected,
+            .cta-button,
+            .retry-button,
+            .another-button,
+            .progress-fill,
+            .result-section {
+                animation: none !important;
+                transition: none !important;
+                transform: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 배경 홀리데이 빛 오브제 및 눈송이 레이어 -->
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="snow-container" id="snowContainer" aria-hidden="true"></div>
+    <div class="celebration-container" id="celebrationContainer" aria-hidden="true"></div>
+
+    <main class="app-container">
+        <header>
+            <div class="album-badge">🌊 YOUNHA 7TH REPACKAGE • FINAL EDITION</div>
+            <h1>나의 윤하 7집 리패키지<br>플레이리스트 추천</h1>
+            <p class="subtitle">《GROWTH THEORY : Final Edition》의 푸른 항해 속,<br>지금 당신의 마음에 닿을 단 하나의 트랙을 찾아드립니다.</p>
+        </header>
+
+        <!-- 질문 진행률 바 -->
+        <div class="progress-wrapper" id="progressWrapper" aria-label="질문 진행 상황">
+            <div class="progress-header">
+                <span id="progressLabel">큐레이션 준비 중 (0 / 2 완료)</span>
+                <span id="progressPercent">0%</span>
+            </div>
+            <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+
+        <!-- 1단계: 기분 및 분위기 선택 화면 -->
+        <section class="selection-section" id="selectionSection">
+            <div class="question-group">
+                <label class="question-label">
+                    <span class="step-num">1</span> 지금 당신의 기분은 어떤가요?
+                </label>
+                <div class="options-grid" id="moodOptions" role="group" aria-label="현재 기분 선택">
+                    <button type="button" class="option-chip" data-value="comfort">🌿 위로와 토닥임이 필요해</button>
+                    <button type="button" class="option-chip" data-value="lonely">🌊 왠지 모르게 쓸쓸하고 고독해</button>
+                    <button type="button" class="option-chip" data-value="energy">🔥 가슴이 벅차고 에너지를 얻고 싶어</button>
+                    <button type="button" class="option-chip" data-value="thoughtful">🌌 조용히 하루를 돌아보며 사색 중</button>
+                </div>
+            </div>
+
+            <div class="question-group">
+                <label class="question-label">
+                    <span class="step-num">2</span> 어떤 음악 분위기를 원하시나요?
+                </label>
+                <div class="options-grid" id="vibeOptions" role="group" aria-label="음악 분위기 선택">
+                    <button type="button" class="option-chip" data-value="band">🎸 시원하게 뻗어 나가는 록/밴드 사운드</button>
+                    <button type="button" class="option-chip" data-value="calm">🎹 잔잔하고 서정적인 감성 선율</button>
+                    <button type="button" class="option-chip" data-value="grand">🚀 광활한 우주와 바다처럼 웅장한 무드</button>
+                    <button type="button" class="option-chip" data-value="refreshing">🌬️ 새벽 공기처럼 맑고 청량한 느낌</button>
+                </div>
+            </div>
+
+            <div class="toast-msg" id="toastMsg" role="alert">기분과 음악 분위기를 모두 선택해주세요!</div>
+
+            <button type="button" class="cta-button is-disabled" id="recommendBtn" aria-disabled="true">
+                <span>✨ 나만의 7집 트랙 추천받기</span>
+            </button>
+        </section>
+
+        <!-- 2단계: 추천 결과 카드 화면 -->
+        <section class="result-section" id="resultSection">
+            <div class="music-card" id="musicCard">
+                <div class="track-meta-top">
+                    <span class="track-number-pill" id="trackNumber">TRACK 08</span>
+                    <span class="title-track-badge" id="titleBadge" style="display: none;">TITLE</span>
+                </div>
+
+                <!-- 항상 고정으로 표시되는 윤하 7집 리패키지 공식 커버 아트워크 -->
+                <div class="artwork-wrapper" id="artworkWrapper">
+                    <img
+                        src="image_cefe6a.png"
+                        alt="윤하 7집 리패키지 GROWTH THEORY : Final Edition 앨범 커버"
+                        class="album-cover-img"
+                        onerror="this.style.display='none';"
+                    >
+                    <div class="album-cover-fallback">
+                        <div class="fallback-sunbeam"></div>
+                        <span class="fallback-sub">YOUNHA 7TH ALBUM REPACKAGE</span>
+                        <span class="fallback-title">GROWTH<br>THEORY</span>
+                        <span class="fallback-edition">Final Edition</span>
+                    </div>
+                </div>
+
+                <h2 class="song-title" id="songTitle">포인트 니모</h2>
+                <p class="artist-name">윤하 (YOUNHA)</p>
+
+                <div class="tags-row" id="tagsRow">
+                    <!-- 동적 태그 삽입 -->
+                </div>
+
+                <div class="curation-box">
+                    <div class="curation-label">🌊 CURATOR'S NOTE</div>
+                    <p class="curation-text" id="curationReason">
+                        추천 이유가 이곳에 표시됩니다.
+                    </p>
+                    <div class="lyricist-info" id="lyricistInfo">작사: 윤하</div>
+                </div>
+            </div>
+
+            <div class="result-notice" id="resultNotice"></div>
+
+            <div class="action-buttons">
+                <button type="button" class="retry-button" id="resetBtn">
+                    <span>↺ 다시 추천받기</span>
+                </button>
+                <button type="button" class="another-button" id="anotherBtn">
+                    <span>🎲 같은 조건 다른 곡</span>
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        GROWTH THEORY : Final Edition — Curated Music Experience
+    </footer>
+
+    <script>
+        /**
+         * 윤하 정규 7집 리패키지 《GROWTH THEORY : Final Edition》 전곡 데이터베이스 (총 13트랙)
+         * 실제 수록곡 1~13번 트랙만 포함
+         */
+        const tracksData = [
+            {
+                trackNo: "01",
+                title: "죽음의 나선",
+                artist: "윤하",
+                lyricist: "윤하",
+                isTitle: false,
+                moods: ["energy", "thoughtful"],
+                vibes: ["band", "grand"],
+                tags: ["#강렬한서막", "#거침없는질주", "#극적인전개"],
+                reason: "끝없이 소용돌이치는 시련 속에서도 기어코 중심을 잡아내는 강인한 에너지가 담긴 곡입니다. 답답한 마음을 깨부수고 앞으로 나아갈 폭발적인 추진력이 필요할 때 완벽한 출발점이 되어줄 거예요."
+            },
+            {
+                trackNo: "02",
+                title: "맹그로브",
+                artist: "윤하",
+                lyricist: "윤하",
+                isTitle: false,
+                moods: ["comfort", "thoughtful"],
+                vibes: ["calm", "refreshing"],
+                tags: ["#단단한뿌리", "#공존의위로", "#깊은울림"],
+                reason: "바닷물과 민물이 만나는 경계에서도 깊이 뿌리내리는 맹그로브 나무처럼, 흔들리는 당신의 마음을 단단히 붙잡아주는 곡입니다. 조용하지만 묵직한 위로를 건네는 윤하의 목소리에 기대어 보세요."
+            },
+            {
+                trackNo: "03",
+                title: "은화",
+                artist: "윤하",
+                lyricist: "윤하, 고윤진",
+                isTitle: false,
+                moods: ["lonely", "thoughtful"],
+                vibes: ["calm", "band"],
+                tags: ["#빛나는가치", "#서정적록", "#잔잔한여운"],
+                reason: "세월이 흘러 빛이 바랜 듯 보여도 그 본연의 가치는 결코 사라지지 않는 '은화'처럼, 스스로가 작고 쓸쓸하게 느껴지는 날 당신의 존재가 얼마나 빛나는지 일깨워주는 따뜻한 트랙입니다."
+            },
+            {
+                trackNo: "04",
+                title: "퀘이사",
+                artist: "윤하",
+                lyricist: "윤하",
+                isTitle: false,
+                moods: ["energy", "lonely"],
+                vibes: ["grand", "band"],
+                tags: ["#우주적스케일", "#눈부신섬광", "#벅찬감동"],
+                reason: "우주에서 가장 밝게 빛나는 천체 '퀘이사'처럼 어둠을 뚫고 터져 나오는 압도적인 사운드가 일품입니다. 고독함마저 웅장한 낭만으로 바꾸어 놓는 윤하표 우주 록의 정수를 느껴보세요."
+            },
+            {
+                trackNo: "05",
+                title: "코리올리 힘",
+                artist: "윤하",
+                lyricist: "윤하",
+                isTitle: false,
+                moods: ["energy", "thoughtful"],
+                vibes: ["band", "refreshing"],
+                tags: ["#전향력", "#리드미컬", "#새로운방향"],
+                reason: "지구의 자전이 만들어내는 보이지 않는 힘처럼, 당신의 일상에 기분 좋은 바람과 방향 전환을 일으키는 경쾌한 밴드 사운드의 곡입니다. 매너리즘에서 벗어나 새로운 리듬을 타고 싶을 때 추천합니다."
+            },
+            {
+                trackNo: "06",
+                title: "태양물고기",
+                artist: "윤하",
+                lyricist: "윤하",
+                isTitle: false,
+                moods: ["energy", "comfort"],
+                vibes: ["band", "refreshing"],
+                tags: ["#청량한질주", "#뜨거운열망", "#윤하표록"],
+                reason: "거친 파도를 가르며 태양을 향해 헤엄치는 물고기처럼, 가슴이 뻥 뚫리는 시원한 보컬과 역동적인 밴드 사운드가 돋보이는 곡입니다. 지친 마음에 뜨거운 생명력과 청량감을 불어넣어 줍니다."
+            },
+            {
+                trackNo: "07",
+                title: "로켓방정식의 저주",
+                artist: "윤하",
+                lyricist: "윤하",
+                isTitle: false,
+                moods: ["energy", "thoughtful"],
+                vibes: ["grand", "band"],
+                tags: ["#한계돌파", "#치열한도약", "#웅장한서사"],
+                reason: "중력을 벗어나 더 멀리 나아가기 위해 스스로의 무게를 덜어내야 하는 숙명을 노래한 곡입니다. 현실의 벽 앞에서 고민하고 있다면, 한계를 뚫고 비상하려는 이 곡의 드라마틱한 전개에서 큰 용기를 얻을 수 있습니다."
+            },
+            {
+                trackNo: "08",
+                title: "포인트 니모",
+                artist: "윤하",
+                lyricist: "윤하",
+                isTitle: true,
+                moods: ["lonely", "comfort"],
+                vibes: ["calm", "grand"],
+                tags: ["#7집리패키지타이틀", "#바다의고독", "#아름다운유영"],
+                reason: "육지에서 가장 멀리 떨어진 바다의 중심 '포인트 니모'에서 홀로 유영하는 듯한 몽환적이고 깊은 감성이 담긴 리패키지 타이틀곡입니다. 외로움마저 포근하게 감싸 안아주는 푸른 선율 속에서 온전한 평온을 만나보세요."
+            },
+            {
+                trackNo: "09",
+                title: "케이프 혼",
+                artist: "윤하",
+                lyricist: "윤하",
+                isTitle: false,
+                moods: ["energy", "comfort"],
+                vibes: ["grand", "band"],
+                tags: ["#거친항해", "#폭풍을뚫고", "#승리의여정"],
+                reason: "거센 폭풍우가 몰아치는 최남단 곶 '케이프 혼'을 지나 마침내 잔잔한 바다로 나아가는 항해자의 이야기를 담았습니다. 힘든 시기를 건너고 있는 당신에게 웅장한 파도 같은 벅찬 전율과 응원을 선사합니다."
+            },
+            {
+                trackNo: "10",
+                title: "라이프리뷰",
+                artist: "윤하",
+                lyricist: "윤하",
+                isTitle: false,
+                moods: ["thoughtful", "comfort"],
+                vibes: ["calm", "refreshing"],
+                tags: ["#인생의회고", "#담담한고백", "#따뜻한시선"],
+                reason: "지나온 날들의 기쁨과 후회를 한 편의 영화처럼 차분히 되돌아보게 만드는 곡입니다. 조용히 하루를 정리하며 스스로의 발자취를 따뜻하게 다독이고 싶을 때 잔잔한 배경음악처럼 스며듭니다."
+            },
+            {
+                trackNo: "11",
+                title: "구름의 그림자",
+                artist: "윤하",
+                lyricist: "윤하",
+                isTitle: false,
+                moods: ["lonely", "thoughtful"],
+                vibes: ["calm", "grand"],
+                tags: ["#깊은사색", "#서정적보컬", "#여운이남는밤"],
+                reason: "하늘을 떠도는 구름이 대지 위에 드리우는 그림자처럼, 말로 다 표현할 수 없는 아련한 감정들을 섬세하게 어루만지는 곡입니다. 혼자만의 조용한 사색에 잠기고 싶은 밤에 가장 잘 어울립니다."
+            },
+            {
+                trackNo: "12",
+                title: "새녘바람",
+                artist: "윤하",
+                lyricist: "윤하",
+                isTitle: false,
+                moods: ["lonely", "comfort"],
+                vibes: ["refreshing", "calm"],
+                tags: ["#새녘감성", "#맑은숨결", "#새로운시작"],
+                reason: "가장 어두운 밤이 지나고 동이 트기 직전 불어오는 서늘하고도 맑은 새녘바람 같은 곡입니다. 복잡했던 머릿속을 맑게 비워내고, 차분하게 내일을 맞이할 힘을 얻고 싶을 때 들어보세요."
+            },
+            {
+                trackNo: "13",
+                title: "기특해",
+                artist: "윤하",
+                lyricist: "윤하",
+                isTitle: false,
+                moods: ["comfort", "lonely"],
+                vibes: ["calm", "refreshing"],
+                tags: ["#엔딩트랙", "#다정한칭찬", "#눈물나는위로"],
+                reason: "긴 항해의 마지막 페이지에서 '오늘도 버텨내느라 정말 기특해'라고 다정하게 말을 건네는 앨범의 피날레 트랙입니다. 지치고 외로운 하루 끝, 누구보다 따뜻한 윤하의 위로가 필요한 당신을 위한 곡입니다."
+            }
+        ];
+
+        // 상태 관리 변수 (외부 저장소 미사용, 메모리 내 일시 유지)
+        let selectedMood = null;
+        let selectedVibe = null;
+        let currentRecommendedTrack = null;
+
+        // 동작 줄이기(Reduced Motion) 환경 감지
+        const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        // DOM 요소 참조
+        const snowContainer = document.getElementById('snowContainer');
+        const celebrationContainer = document.getElementById('celebrationContainer');
+
+        const progressLabel = document.getElementById('progressLabel');
+        const progressPercent = document.getElementById('progressPercent');
+        const progressBar = document.getElementById('progressBar');
+        const progressFill = document.getElementById('progressFill');
+
+        const moodChips = document.querySelectorAll('#moodOptions .option-chip');
+        const vibeChips = document.querySelectorAll('#vibeOptions .option-chip');
+        const recommendBtn = document.getElementById('recommendBtn');
+        const toastMsg = document.getElementById('toastMsg');
+
+        const selectionSection = document.getElementById('selectionSection');
+        const resultSection = document.getElementById('resultSection');
+
+        const trackNumberEl = document.getElementById('trackNumber');
+        const titleBadgeEl = document.getElementById('titleBadge');
+        const songTitleEl = document.getElementById('songTitle');
+        const tagsRowEl = document.getElementById('tagsRow');
+        const curationReasonEl = document.getElementById('curationReason');
+        const lyricistInfoEl = document.getElementById('lyricistInfo');
+        const resultNoticeEl = document.getElementById('resultNotice');
+
+        const resetBtn = document.getElementById('resetBtn');
+        const anotherBtn = document.getElementById('anotherBtn');
+
+        // 배경 눈송이 생성 함수 (동작 줄이기 설정 시 생략)
+        function initSnowfall() {
+            if (prefersReducedMotion || !snowContainer) return;
+            const flakeCount = window.innerWidth < 480 ? 22 : 36;
+            const fragment = document.createDocumentFragment();
+
+            for (let i = 0; i < flakeCount; i++) {
+                const flake = document.createElement('div');
+                flake.className = 'snowflake';
+                const size = (Math.random() * 4 + 2.5).toFixed(1);
+                flake.style.width = `${size}px`;
+                flake.style.height = `${size}px`;
+                flake.style.left = `${(Math.random() * 100).toFixed(2)}%`;
+                flake.style.opacity = (Math.random() * 0.55 + 0.25).toFixed(2);
+                flake.style.animationDuration = `${(Math.random() * 9 + 10).toFixed(1)}s`;
+                flake.style.animationDelay = `${(Math.random() * -15).toFixed(1)}s`;
+                fragment.appendChild(flake);
+            }
+            snowContainer.appendChild(fragment);
+        }
+
+        // 결과 공개 시 스카이 & 오션 블루 축하 파티클 효과
+        function triggerCelebration() {
+            if (prefersReducedMotion || !celebrationContainer) return;
+            celebrationContainer.innerHTML = '';
+
+            const colors = ['#e0f2fe', '#7dd3fc', '#38bdf8', '#ffffff', '#0284c7'];
+            const particleCount = 34;
+
+            for (let i = 0; i < particleCount; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'confetti-piece';
+                piece.style.backgroundColor = colors[i % colors.length];
+                piece.style.left = '50%';
+                piece.style.top = '38%';
+
+                const angle = (Math.PI * 2 * i) / particleCount + (Math.random() * 0.3);
+                const distance = 90 + Math.random() * 170;
+                const tx = Math.cos(angle) * distance;
+                const ty = Math.sin(angle) * distance - 30;
+                const rot = Math.floor(Math.random() * 540 - 270);
+
+                piece.style.setProperty('--tx', `${tx.toFixed(1)}px`);
+                piece.style.setProperty('--ty', `${ty.toFixed(1)}px`);
+                piece.style.setProperty('--rot', `${rot}deg`);
+
+                if (i % 3 === 0) {
+                    piece.style.borderRadius = '50%';
+                }
+
+                celebrationContainer.appendChild(piece);
+            }
+
+            setTimeout(() => {
+                if (celebrationContainer) {
+                    celebrationContainer.innerHTML = '';
+                }
+            }, 1900);
+        }
+
+        // 질문 진행률 바 업데이트
+        function updateProgressUI(isCompleted = false) {
+            let completedCount = 0;
+            if (selectedMood) completedCount++;
+            if (selectedVibe) completedCount++;
+
+            const percent = isCompleted ? 100 : completedCount * 50;
+            progressFill.style.width = `${percent}%`;
+            progressPercent.textContent = `${percent}%`;
+            progressBar.setAttribute('aria-valuenow', String(percent));
+
+            if (isCompleted) {
+                progressLabel.textContent = '✨ 나만의 7집 트랙 큐레이션 완료!';
+            } else if (completedCount === 0) {
+                progressLabel.textContent = '큐레이션 준비 중 (0 / 2 완료)';
+            } else if (completedCount === 1) {
+                progressLabel.textContent = '좋아요! 한 단계만 더 선택해주세요 (1 / 2 완료)';
+            } else {
+                progressLabel.textContent = '모든 선택 완료! 추천받을 준비가 되었어요 (2 / 2 완료)';
+            }
+        }
+
+        // 선택 버튼 이벤트 연결
+        function setupChipSelection(chips, type) {
+            chips.forEach(chip => {
+                chip.addEventListener('click', () => {
+                    chips.forEach(c => {
+                        c.classList.remove('selected');
+                        c.setAttribute('aria-pressed', 'false');
+                    });
+                    chip.classList.add('selected');
+                    chip.setAttribute('aria-pressed', 'true');
+
+                    if (type === 'mood') {
+                        selectedMood = chip.dataset.value;
+                    } else {
+                        selectedVibe = chip.dataset.value;
+                    }
+
+                    toastMsg.classList.remove('visible');
+                    updateButtonState();
+                    updateProgressUI(false);
+                });
+            });
+        }
+
+        function updateButtonState() {
+            if (selectedMood && selectedVibe) {
+                recommendBtn.classList.remove('is-disabled');
+                recommendBtn.setAttribute('aria-disabled', 'false');
+            } else {
+                recommendBtn.classList.add('is-disabled');
+                recommendBtn.setAttribute('aria-disabled', 'true');
+            }
+        }
+
+        setupChipSelection(moodChips, 'mood');
+        setupChipSelection(vibeChips, 'vibe');
+
+        // 조건에 맞는 트랙 필터링 및 추천 로직
+        function getMatchingTracks() {
+            if (!Array.isArray(tracksData) || tracksData.length === 0) {
+                return [];
+            }
+
+            const exactMatches = tracksData.filter(track =>
+                track.moods.includes(selectedMood) && track.vibes.includes(selectedVibe)
+            );
+
+            if (exactMatches.length > 0) {
+                return exactMatches;
+            }
+
+            const partialMatches = tracksData.filter(track =>
+                track.moods.includes(selectedMood) || track.vibes.includes(selectedVibe)
+            );
+
+            return partialMatches.length > 0 ? partialMatches : tracksData;
+        }
+
+        function recommendTrack(excludeTrackNo = null) {
+            try {
+                let candidates = getMatchingTracks();
+                if (candidates.length === 0) return;
+
+                resultNoticeEl.classList.remove('visible');
+                resultNoticeEl.textContent = '';
+
+                if (excludeTrackNo) {
+                    if (candidates.length > 1) {
+                        candidates = candidates.filter(t => t.trackNo !== excludeTrackNo);
+                    } else {
+                        const fallbackCandidates = tracksData.filter(t =>
+                            t.trackNo !== excludeTrackNo &&
+                            (t.moods.includes(selectedMood) || t.vibes.includes(selectedVibe))
+                        );
+                        if (fallbackCandidates.length > 0) {
+                            candidates = fallbackCandidates;
+                            resultNoticeEl.textContent = '✨ 비슷한 감성의 연관 트랙을 추가로 찾아드렸어요!';
+                            resultNoticeEl.classList.add('visible');
+                        }
+                    }
+                }
+
+                const randomIndex = Math.floor(Math.random() * candidates.length);
+                const chosenTrack = candidates[randomIndex];
+                currentRecommendedTrack = chosenTrack;
+
+                renderResultCard(chosenTrack);
+                updateProgressUI(true);
+                triggerCelebration();
+            } catch (error) {
+                console.error('트랙 추천 처리 중 오류 발생:', error);
+            }
+        }
+
+        // 추천 결과 렌더링
+        function renderResultCard(track) {
+            trackNumberEl.textContent = `TRACK ${track.trackNo}`;
+            titleBadgeEl.style.display = track.isTitle ? 'inline-block' : 'none';
+
+            songTitleEl.textContent = track.title;
+            curationReasonEl.textContent = track.reason;
+            lyricistInfoEl.textContent = `작사: ${track.lyricist}`;
+
+            tagsRowEl.innerHTML = '';
+            track.tags.forEach(tag => {
+                const span = document.createElement('span');
+                span.className = 'tag-pill';
+                span.textContent = tag;
+                tagsRowEl.appendChild(span);
+            });
+
+            selectionSection.style.display = 'none';
+            resultSection.style.display = 'none';
+            void resultSection.offsetWidth;
+            resultSection.style.display = 'flex';
+        }
+
+        // 추천받기 버튼 클릭
+        recommendBtn.addEventListener('click', () => {
+            if (!selectedMood || !selectedVibe) {
+                if (!selectedMood && !selectedVibe) {
+                    toastMsg.textContent = '현재 기분과 원하는 음악 분위기를 모두 선택해주세요!';
+                } else if (!selectedMood) {
+                    toastMsg.textContent = '1단계: 현재 당신의 기분을 선택해주세요!';
+                } else {
+                    toastMsg.textContent = '2단계: 원하는 음악 분위기를 선택해주세요!';
+                }
+                toastMsg.classList.add('visible');
+                return;
+            }
+            recommendTrack();
+        });
+
+        // 같은 조건 다른 곡 보기 클릭
+        anotherBtn.addEventListener('click', () => {
+            if (currentRecommendedTrack) {
+                recommendTrack(currentRecommendedTrack.trackNo);
+            }
+        });
+
+        // 다시 추천받기 (조건 초기화 및 첫 화면 복귀)
+        resetBtn.addEventListener('click', () => {
+            selectedMood = null;
+            selectedVibe = null;
+            currentRecommendedTrack = null;
+
+            moodChips.forEach(c => {
+                c.classList.remove('selected');
+                c.setAttribute('aria-pressed', 'false');
+            });
+            vibeChips.forEach(c => {
+                c.classList.remove('selected');
+                c.setAttribute('aria-pressed', 'false');
+            });
+
+            toastMsg.classList.remove('visible');
+            resultNoticeEl.classList.remove('visible');
+            updateButtonState();
+            updateProgressUI(false);
+
+            resultSection.style.display = 'none';
+            selectionSection.style.display = 'flex';
+        });
+
+        // 초기 눈송이 배경 실행
+        initSnowfall();
+    </script>
+</body>
+</html>
